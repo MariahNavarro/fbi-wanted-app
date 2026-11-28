@@ -1,13 +1,28 @@
 # Procurados do FBI
 
-Aplicativo mobile desenvolvido com **React Native + Expo** que consome a API pública **FBI Wanted** e exibe, em uma lista, as pessoas da lista de procurados do FBI, com foto, nome e descrição.
+Aplicativo mobile desenvolvido com **React Native + Expo** que consome a API pública **FBI Wanted** e exibe as pessoas da lista de procurados do FBI, com tela de detalhes e favoritos salvos no aparelho.
 
 ## Funcionalidades
 
 - Consumo de API REST com `fetch`
-- Indicador de carregamento (`ActivityIndicator`)
-- Tratamento de erro caso a requisição falhe
-- Lista com foto, título e descrição de cada item (`FlatList`)
+- Lista com foto, nome e descrição (`FlatList`)
+- Tela de detalhes de cada pessoa
+- Favoritar e desfavoritar, com os dados salvos no aparelho
+- Indicador de carregamento e botão para tentar novamente em caso de erro
+
+## Navegação
+
+Navegação em pilha (`Stack`) com **Expo Router**, em que cada arquivo de `src/app/` é uma tela:
+
+| Rota              | Tela      | Como chegar                          |
+| ----------------- | --------- | ------------------------------------ |
+| `/`               | Lista     | Tela inicial                         |
+| `/favoritos`      | Favoritos | Estrela no cabeçalho da tela inicial |
+| `/detalhes/[uid]` | Detalhes  | Toque em um card                     |
+
+## Armazenamento local
+
+Os favoritos são salvos com **AsyncStorage** na chave `@procurados:favoritos` e carregados quando o app abre.
 
 ## API utilizada
 
@@ -20,6 +35,9 @@ Aplicativo mobile desenvolvido com **React Native + Expo** que consome a API pú
 
 - [React Native](https://reactnative.dev/)
 - [Expo](https://expo.dev/)
+- [Expo Router](https://docs.expo.dev/router/introduction/)
+- [React Native Paper](https://oss.callstack.com/react-native-paper/)
+- [AsyncStorage](https://react-native-async-storage.github.io/async-storage/)
 - JavaScript
 
 ## Como rodar o projeto
@@ -35,7 +53,7 @@ Aplicativo mobile desenvolvido com **React Native + Expo** que consome a API pú
 
    ```bash
    git clone https://github.com/MariahNavarro/fbi-wanted-app.git
-   cd meu-app
+   cd fbi-wanted-app
    ```
 
 2. Instale as dependências:
@@ -61,18 +79,26 @@ Aplicativo mobile desenvolvido com **React Native + Expo** que consome a API pú
 ## Estrutura do projeto
 
 ```
-meu-app/
-├── App.js          # Tela principal: consumo da API e listagem
-├── app.json        # Configurações do Expo
-├── index.js        # Ponto de entrada
-└── package.json    # Dependências e scripts
+fbi-wanted-app/
+├── src/
+│   ├── app/                 # Telas (rotas do Expo Router)
+│   │   ├── _layout.js       # Tema do Paper, contexto e navegação
+│   │   ├── index.js         # Lista de procurados
+│   │   ├── favoritos.js     # Favoritos
+│   │   └── detalhes/[uid].js
+│   ├── components/          # Cabeçalho, card, carregamento e mensagens
+│   └── context/
+│       └── WantedContext.js # Consumo da API e AsyncStorage
+├── app.json                 # Configurações do Expo
+└── package.json             # Dependências e scripts
 ```
 
 ## Como funciona
 
-1. Ao abrir o app, o `useEffect` faz uma requisição `GET` para a API do FBI.
-2. Os dados retornados (campo `items`) são guardados no estado com `useState`.
-3. A `FlatList` renderiza um card para cada item, exibindo foto, nome e descrição.
+1. Ao abrir o app, o `WantedContext` busca os dados na API do FBI e lê os favoritos salvos.
+2. A tela inicial lista cada item em um `Card` do React Native Paper.
+3. Ao tocar em um card, o app abre a tela de detalhes passando o `uid` pela rota.
+4. Ao tocar na estrela, a lista de favoritos é atualizada e salva no AsyncStorage.
 
 ## Aviso
 
@@ -80,4 +106,4 @@ Os dados exibidos são reais e pertencem ao FBI (Federal Bureau of Investigation
 
 ## Autora
 
-Desenvolvido por **SEU NOME**.
+Desenvolvido por **Mariah Navarro**.
